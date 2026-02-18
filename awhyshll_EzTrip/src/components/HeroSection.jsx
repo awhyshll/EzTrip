@@ -1,81 +1,218 @@
-const HeroSection = () => {
+import { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { Search, MapPin, ArrowRight, ChevronDown } from 'lucide-react';
+import { states } from '../data/destinations';
+
+// ─── Word-by-word scroll reveal heading ───────────────────────────────────────
+const LINE1 = "Discover India's";
+const LINE2_WORDS = ["Hidden", "Treasures"];
+
+function AnimatedWord({ word, delay, gradient = false }) {
   return (
-    <section className="relative bg-gradient-to-br from-primary-600 via-primary-700 to-primary-800 text-white overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent"></div>
+    <span className="inline-block overflow-hidden align-bottom mr-[0.25em] last:mr-0">
+      <motion.span
+        className={`inline-block ${
+          gradient
+            ? 'bg-gradient-to-r from-gray-900 via-gray-600 to-gray-900 bg-clip-text text-transparent'
+            : 'text-gray-900'
+        }`}
+        initial={{ y: '110%', opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{
+          duration: 0.75,
+          delay,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+      >
+        {word}
+      </motion.span>
+    </span>
+  );
+}
+
+function ScrollRevealText() {
+  const ref = useRef(null);
+  const { scrollY } = useScroll();
+  // Subtle upward parallax as user scrolls — heading drifts up 60px over first 400px of scroll
+  const y = useTransform(scrollY, [0, 400], [0, -60]);
+  const opacity = useTransform(scrollY, [0, 350], [1, 0]);
+
+  const line1Words = LINE1.split(' ');
+
+  return (
+    <motion.h1
+      ref={ref}
+      style={{ y, opacity }}
+      className="text-6xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight tracking-tight"
+    >
+      {/* Line 1 */}
+      <span className="block">
+        {line1Words.map((word, i) => (
+          <AnimatedWord key={word} word={word} delay={0.1 + i * 0.12} />
+        ))}
+      </span>
+      {/* Line 2 — gradient */}
+      <span className="block">
+        {LINE2_WORDS.map((word, i) => (
+          <AnimatedWord key={word} word={word} delay={0.35 + i * 0.14} gradient />
+        ))}
+      </span>
+    </motion.h1>
+  );
+}
+// ──────────────────────────────────────────────────────────────────────────────
+
+
+export default function HeroSection() {
+  const [selectedState, setSelectedState] = useState('');
+  const navigate = useNavigate();
+
+  const handleExplore = () => {
+    if (selectedState) {
+      navigate(`/destinations/${selectedState}`);
+    }
+  };
+
+  return (
+    <div className="relative min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <motion.div
+          animate={{
+            scale: [1, 1.1, 1],
+            rotate: [0, 5, 0],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            ease: 'linear'
+          }}
+          className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-gradient-to-br from-gray-200/40 to-transparent rounded-full blur-3xl"
+        />
+        <motion.div
+          animate={{
+            scale: [1.1, 1, 1.1],
+            rotate: [5, 0, 5],
+          }}
+          transition={{
+            duration: 15,
+            repeat: Infinity,
+            ease: 'linear'
+          }}
+          className="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-gradient-to-tl from-gray-300/40 to-transparent rounded-full blur-3xl"
+        />
       </div>
 
-      <div className="container mx-auto px-4 py-20 lg:py-32 relative z-10">
-        <div className="max-w-4xl mx-auto text-center">
-          {/* Main Heading */}
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-            Discover
-            <span className="block text-accent-400">Sustainable Tourism</span>
-            <span className="block text-2xl md:text-3xl lg:text-4xl font-medium mt-2">
-              with Community Impact
-            </span>
-          </h1>
+      {/* Main Content */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12 py-20">
+        <div className="text-center">
+          {/* Main Heading — scroll-driven word reveal */}
+          <ScrollRevealText />
 
-          {/* Subtitle */}
-          <p className="text-xl md:text-2xl text-primary-100 mb-8 max-w-3xl mx-auto leading-relaxed">
-            Explore verified eco-cultural attractions, get personalized itineraries, 
-            and support local communities while making a positive environmental impact.
-          </p>
+          {/* Subheading */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 1.2 }}
+            className="text-xl md:text-2xl text-gray-600 mb-12 max-w-3xl mx-auto font-light leading-relaxed"
+          >
+            Experience authentic travel with sustainable tourism and unforgettable adventures across incredible destinations
+          </motion.p>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-            <button className="px-8 py-4 bg-accent-500 text-accent-900 rounded-lg font-semibold text-lg hover:bg-accent-400 transform hover:scale-105 transition-all duration-200 shadow-lg">
-              Explore Attractions
-            </button>
-            <button className="px-8 py-4 bg-transparent border-2 border-white text-white rounded-lg font-semibold text-lg hover:bg-white hover:text-primary-800 transition-all duration-200">
-              Create Itinerary
-            </button>
-          </div>
+          {/* Search Box */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="max-w-3xl mx-auto"
+          >
+            <div className="bg-white rounded-2xl shadow-2xl p-3 border border-gray-200">
+              <div className="flex flex-col md:flex-row gap-3">
+                {/* Destination Select */}
+                <div className="flex-1 relative">
+                  <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+                  <select
+                    value={selectedState}
+                    onChange={(e) => setSelectedState(e.target.value)}
+                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent appearance-none cursor-pointer transition-all"
+                  >
+                    <option value="">Where do you want to go?</option>
+                    {states.map((state) => (
+                      <option key={state.value} value={state.value}>
+                        {state.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+                </div>
 
-          {/* Key Features */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-accent-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-accent-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+                {/* Explore Button */}
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleExplore}
+                  disabled={!selectedState}
+                  className="px-8 py-4 bg-gray-900 text-white font-semibold rounded-xl hover:bg-gray-800 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-lg group"
+                >
+                  <Search className="w-5 h-5" />
+                  <span>Explore Now</span>
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </motion.button>
               </div>
-              <h3 className="text-xl font-semibold mb-2">Verified Attractions</h3>
-              <p className="text-primary-200">Curated listings with quality control and community moderation</p>
             </div>
+          </motion.div>
 
-            <div className="text-center">
-              <div className="w-16 h-16 bg-accent-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-accent-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m-6 3l6-3" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Smart Itineraries</h3>
-              <p className="text-primary-200">AI-powered personalized travel plans for unique experiences</p>
-            </div>
-
-            <div className="text-center">
-              <div className="w-16 h-16 bg-accent-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-accent-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold mb-2">Impact Analytics</h3>
-              <p className="text-primary-200">Comprehensive data for officials to monitor tourism benefits</p>
-            </div>
-          </div>
+          {/* Stats */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="grid grid-cols-3 gap-8 mt-20 max-w-3xl mx-auto"
+          >
+            {[
+              { label: 'Destinations', value: '500+' },
+              { label: 'Happy Travelers', value: '50K+' },
+              { label: 'Expert Reviews', value: '4.9★' },
+            ].map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.5 + index * 0.1 }}
+                className="text-center"
+              >
+                <div className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+                  {stat.value}
+                </div>
+                <div className="text-sm text-gray-600 uppercase tracking-wider font-medium">
+                  {stat.label}
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-        </svg>
-      </div>
-    </section>
+      {/* Scroll Indicator */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1 }}
+        className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+      >
+        <motion.button
+          onClick={() =>
+            document.getElementById('featured-destinations')?.scrollIntoView({ behavior: 'smooth' })
+          }
+          animate={{ y: [0, 10, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+          className="flex flex-col items-center space-y-2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer bg-transparent border-none outline-none"
+        >
+          <span className="text-xs uppercase tracking-wider font-medium">Scroll to explore</span>
+          <ChevronDown className="w-5 h-5" />
+        </motion.button>
+      </motion.div>
+    </div>
   );
-};
-
-export default HeroSection;
+}

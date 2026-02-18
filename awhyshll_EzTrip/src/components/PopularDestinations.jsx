@@ -1,103 +1,130 @@
-import { useState } from 'react';
-import { destinations, states } from '../data/destinations';
+import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { MapPin, ArrowRight, Users, TrendingUp } from 'lucide-react';
+import { states } from '../data/destinations';
+import { handleImageError, useImageLoad } from '../utils/imageUtils';
 
 export default function PopularDestinations() {
-  const [selectedState, setSelectedState] = useState('all');
-  
-  const getFilteredDestinations = () => {
-    if (selectedState === 'all') {
-      return Object.values(destinations).flat();
-    }
-    return destinations[selectedState] || [];
-  };
+  const navigate = useNavigate();
+  useImageLoad(); // Handle lazy loaded images
 
-  const filteredDestinations = getFilteredDestinations();
+  const popularStates = [
+    {
+      ...states.find(s => s.value === 'rajasthan'),
+      image: 'https://images.unsplash.com/photo-1599661046827-dacde7914097?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+      description: 'Land of Kings with magnificent forts and palaces',
+      travelers: '25K+'
+    },
+    {
+      ...states.find(s => s.value === 'kerala'),
+      image: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+      description: 'God\'s Own Country with serene backwaters',
+      travelers: '18K+'
+    },
+    {
+      ...states.find(s => s.value === 'goa'),
+      image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+      description: 'Beach paradise with vibrant culture',
+      travelers: '30K+'
+    },
+    {
+      ...states.find(s => s.value === 'himachal-pradesh'),
+      image: 'https://images.unsplash.com/photo-1626621341517-bbce31429276?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+      description: 'Himalayan beauty with adventure activities',
+      travelers: '22K+'
+    },
+  ];
 
   return (
-    <section className="w-full py-20 bg-gray-50 my-0 overflow-hidden">
-      <div className="container mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-light text-gray-900 mb-4">
-            Popular Destinations
-          </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-8">
-            Discover the most loved destinations across India
-          </p>
-          
-          <div className="flex flex-wrap justify-center items-center gap-4">
-            <button
-              onClick={() => setSelectedState('all')}
-              className={`px-6 py-2 rounded-full transition-colors ${
-                selectedState === 'all'
-                  ? 'bg-gray-900 text-white'
-                  : 'bg-white text-gray-700 hover:bg-gray-100'
-              }`}
-            >
-              All States
-            </button>
-            {states.map((state) => (
-              <button
-                key={state.value}
-                onClick={() => setSelectedState(state.value)}
-                className={`px-6 py-2 rounded-full transition-colors ${
-                  selectedState === state.value
-                    ? 'bg-gray-900 text-white'
-                    : 'bg-white text-gray-700 hover:bg-gray-100'
-                }`}
-              >
-                {state.label}
-              </button>
-            ))}
+    <section className="py-24 px-6 lg:px-12 bg-gradient-to-b from-gray-50 to-white">
+      <div className="max-w-7xl mx-auto">
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mb-16"
+        >
+          <div className="flex items-center space-x-2 mb-3">
+            <TrendingUp className="w-5 h-5 text-gray-600" />
+            <p className="text-sm text-gray-500 uppercase tracking-wider font-semibold">TRENDING NOW</p>
           </div>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredDestinations.map((destination) => (
-            <div
-              key={destination.id}
-              className="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 group cursor-pointer"
+          <h2 className="text-5xl md:text-6xl font-bold text-gray-900 mb-4">
+            Popular States
+          </h2>
+          <p className="text-xl text-gray-600 max-w-2xl">
+            Discover the most loved destinations chosen by thousands of travelers
+          </p>
+        </motion.div>
+
+        {/* States Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {popularStates.map((state, index) => (
+            <motion.div
+              key={state.value}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1 }}
+              onClick={() => navigate(`/destinations/${state.value}`)}
+              className="group cursor-pointer"
             >
-              <div className="relative h-48 overflow-hidden">
-                <img
-                  src={destination.image}
-                  alt={destination.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              <div className="relative h-[500px] rounded-3xl overflow-hidden bg-gray-900 shadow-xl hover:shadow-2xl transition-all duration-500">
+                {/* Background Image */}
+                <motion.img
+                  whileHover={{ scale: 1.05 }}
+                  transition={{ duration: 0.6 }}
+                  src={state.image}
+                  alt={state.label}
+                  loading="lazy"
+                  onError={handleImageError}
+                  className="absolute inset-0 w-full h-full object-cover object-center"
                 />
-                {destination.featured && (
-                  <div className="absolute top-3 left-3">
-                    <span className="px-2 py-1 bg-gray-900 text-white text-xs rounded-full">
-                      Featured
-                    </span>
+                
+                {/* Gradient Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+
+                {/* Content */}
+                <div className="absolute inset-0 p-8 flex flex-col justify-between">
+                  {/* Top Badge */}
+                  <div className="flex items-center justify-between">
+                    <div className="px-4 py-2 bg-white/20 backdrop-blur-md rounded-full flex items-center space-x-2">
+                      <MapPin className="w-4 h-4 text-white" />
+                      <span className="text-sm font-semibold text-white">India</span>
+                    </div>
+                    <div className="px-4 py-2 bg-white/20 backdrop-blur-md rounded-full flex items-center space-x-2">
+                      <Users className="w-4 h-4 text-white" />
+                      <span className="text-sm font-semibold text-white">{state.travelers}</span>
+                    </div>
                   </div>
-                )}
-              </div>
-              
-              <div className="p-6">
-                <h3 className="text-xl font-medium text-gray-900 mb-2">
-                  {destination.name}
-                </h3>
-                
-                <p className="text-gray-600 text-sm mb-4 leading-relaxed">
-                  {destination.description}
-                </p>
-                
-                <div className="flex flex-wrap gap-1">
-                  {destination.highlights.slice(0, 2).map((highlight, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded"
+
+                  {/* Bottom Content */}
+                  <div>
+                    <motion.h3
+                      initial={{ y: 20, opacity: 0 }}
+                      whileInView={{ y: 0, opacity: 1 }}
+                      viewport={{ once: true }}
+                      className="text-5xl font-bold text-white mb-3"
                     >
-                      {highlight}
-                    </span>
-                  ))}
-                  {destination.highlights.length > 2 && (
-                    <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">
-                      +{destination.highlights.length - 2} more
-                    </span>
-                  )}
+                      {state.label}
+                    </motion.h3>
+                    <p className="text-lg text-gray-200 mb-6 max-w-md">
+                      {state.description}
+                    </p>
+                    <motion.div
+                      whileHover={{ x: 5 }}
+                      className="inline-flex items-center space-x-2 px-6 py-3 bg-white text-gray-900 font-semibold rounded-xl group-hover:bg-gray-100 transition-all"
+                    >
+                      <span>Explore Destinations</span>
+                      <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    </motion.div>
+                  </div>
                 </div>
+
+                {/* Hover Effect Border */}
+                <div className="absolute inset-0 border-4 border-white/0 group-hover:border-white/20 rounded-3xl transition-all duration-500" />
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
